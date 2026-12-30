@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+/*
+ * Colour palette from the client's colors.pdf.
+ * Background is sand, rosa or light pink (visitor switch; default in the Studio); red is only
+ * used for highlights (cart badge, "sold out", errors).
+ */
+:root {
+  --sand: #e9dfdf;
+  --rosa: #ff99d8;
+  --blue: #1fa8ff;
+  --red: #cc0000;
+  --blush: #f2d2dd;
+  --ink: #231f20;
+  --pink: var(--rosa);
+
+  /* roles */
+  --bg: var(--sand);
+  --accent: var(--rosa);
+  --surface: var(--blush);
+}
+
+[data-bg="rosa"] {
+  --bg: var(--rosa);
+  --accent: var(--sand);
+  --surface: var(--sand);
+}
+
+[data-bg="blush"] {
+  --bg: var(--blush);
+  --accent: var(--rosa);
+  --surface: var(--sand);
+}
+
+/* Background switch: the new colour floods in as a growing circle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-accent: var(--accent);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-sand: var(--sand);
+  --color-rosa: var(--rosa);
+  --color-blush: var(--blush);
+  --color-blue: var(--blue);
+  --color-red: var(--red);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html {
+  background: var(--bg);
+  transition: background-color 0.4s ease;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  background: var(--bg);
+  transition: background-color 0.4s ease;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+@utility font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 600;
+}
+
+/* Thick pink marker underline that grows on hover. */
+@utility marker {
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 0% 0.45em;
+  background-position: 0 88%;
+  background-repeat: no-repeat;
+  transition: background-size 0.25s ease;
+  &:hover,
+  &[aria-current="page"] {
+    background-size: 100% 0.45em;
+  }
+}
+
+/* Pill button with an offset shadow. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: var(--ink);
+  padding: 0.75rem 1.6rem;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.2s;
+  &:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--ink);
+  }
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Sleeping cat */
+.cat-breathe {
+  transform-origin: 50% 100%;
+  animation: breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.015, 1.05); }
+}
+.zzz span {
+  position: absolute;
+  opacity: 0;
+  animation: zzz 3.6s ease-in infinite;
+}
+.zzz span:nth-child(2) { animation-delay: 1.2s; }
+.zzz span:nth-child(3) { animation-delay: 2.4s; }
+@keyframes zzz {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6) rotate(-10deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(18px, -46px) scale(1.2) rotate(10deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-breathe,
+  .zzz span {
+    animation: none;
+  }
+  .zzz span:first-child {
+    opacity: 1;
+  }
+}
+
+/* Letters with a thick outline in the page colour, so big words stay readable over pictures. */
+@utility sticker-text {
+  -webkit-text-stroke: 0.09em var(--bg);
+  paint-order: stroke fill;
+}
